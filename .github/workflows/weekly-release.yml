@@ -6,11 +6,11 @@ name: Weekly release
 # and pushes the image.
 #
 # Notes:
-# - Only the default branch (dev) is released; tags (vX.Y.Z) and release titles
-#   ("Version X.Y.Z") follow the existing pattern.
+# - Only the default branch (dev) is released, and only if all other check runs of
+#   HEAD are green; tags (vX.Y.Z) and release titles ("Version X.Y.Z") follow the
+#   existing pattern.
 # - If build.yml fails after a release was created, the next run reports "no
 #   changes" (the tag already exists). Re-run build.yml for that release.
-# - The release is only created from dev and only if all other check runs of HEAD are green.
 # - If the changes contain more than patch/digest updates, nothing is released;
 #   scheduled runs then fail so that the maintainers get notified.
 
@@ -117,10 +117,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # All other check runs of HEAD (this job excluded) must be finished and green,
-          # otherwise a broken or still untested state of dev could be released.
-          bad=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" --paginate \
-            --jq '.check_runs[] | select(.name != "weekly_release") | select(.status != "completed" or (.conclusion | IN("success","skipped","neutral") | not)) | "\(.name): \(.status)/\(.conclusion)"')
+          # All other check runs of HEAD (this job excluded) must exist, be finished and
+          # green, otherwise a broken or still untested state of dev could be released.
+          # The job id "weekly_release" is the check run name of this job; it must stay
+          # in sync with the exclusion below (do not add a `name:` to the job).
+          runs=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" --paginate \
+            --jq '.check_runs[] | select(.name != "weekly_release") | "\(.name)|\(.status)|\(.conclusion)"')
+          if [ -z "$runs" ]; then
+            # a queued build.yml run has no check runs yet -> do not release untested code
+            echo "::error title=No CI results for $GITHUB_SHA::build.yml has not started or finished yet"
+            exit 1
+          fi
+          bad=$(echo "$runs" | grep -Ev '\|completed\|(success|skipped|neutral)$' || true)
           if [ -n "$bad" ]; then
             echo "::error title=CI of $GITHUB_SHA not green::$bad"
             exit 1
