@@ -11,7 +11,6 @@ use FHEM::Core::Timer::Helper ();
 sub DockerImageInfo_Initialize {
     my ($hash) = @_;
 
-    $hash->{NOTIFYDEV} = q[global]; # limit calls to notify
     $hash->{DefFn}     = \&DockerImageInfo_Define;
     $hash->{NotifyFn}  = \&DockerImageInfo_Notify;
     $hash->{UndefFn}   = \&DockerImageInfo_Undefine;
@@ -91,6 +90,9 @@ sub DockerImageInfo_Define {
 
     # create global unique device definition
     $modules{ $hash->{TYPE} }{defptr} = $hash;
+
+    # NOTIFYDEV is evaluated on the device hash, limit calls to notify
+    $hash->{NOTIFYDEV} = q[global];
 
     $hash->{INFO_DIR} = q[/tmp]; 
     #$hash->{INFO_DIR} = "/fhem-docker/var"; # TODO: Clean up dumping all files in the container root
