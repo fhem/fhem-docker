@@ -2,7 +2,7 @@
 # 
 # base layer with perl and some general preparations
 #
-FROM perl:5.40.5-slim-threaded-bookworm@sha256:ac00f85e7d07211a9b0e92b458d7d77bdcadd3b87d64e02dd94bec612d0faf13 AS base
+FROM perl:5.40.5-slim-threaded-bookworm@sha256:c541800c77671add3cc0b0a2b15f11adedcc142868a482776508d7bad937bda0 AS base
 
 ARG TARGETPLATFORM
 
