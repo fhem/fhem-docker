@@ -50,7 +50,7 @@ EOF
 # Install all CPAN Modules, needed from FHEM and standard modules
 #
 
-FROM perl:5.40.5-bookworm@sha256:d92494feda3b22ff4e99371152327bf9465296a99b0d61fa58317f8575294d29 AS build-cpan 
+FROM perl:5.40.5-bookworm@sha256:7b541261c3590b04bcfa5d4161a05cbe0dbeb6d340350b22c3db34d50a1ec7fc AS build-cpan 
 
 ARG TARGETPLATFORM
 ARG TARGETARCH
