@@ -2,7 +2,7 @@
 # 
 # base layer with perl and some general preparations
 #
-FROM perl:5.40.5-slim-threaded-bookworm@sha256:c541800c77671add3cc0b0a2b15f11adedcc142868a482776508d7bad937bda0 AS base
+FROM perl:5.40.5-slim-threaded-bookworm@sha256:3035e069fb8f7278f4e471dc76ff9a251cddf3a2a994ae19bd88b3959029a4b5 AS base
 
 ARG TARGETPLATFORM
 
@@ -50,7 +50,7 @@ EOF
 # Install all CPAN Modules, needed from FHEM and standard modules
 #
 
-FROM perl:5.40.5-threaded-bookworm@sha256:b6e53968e47e9b0a361cdb73a58bbbe208dbbbcae8c2b1811b93434fdbb6eaec AS build-cpan 
+FROM perl:5.40.5-threaded-bookworm@sha256:63888a088c3454795e6ccdd8ea8da14a047e3b9246713281f65ea3475f031009 AS build-cpan 
 
 ARG TARGETPLATFORM
 ARG TARGETARCH
